@@ -2,7 +2,7 @@
 
 Seven applied analytics projects working with hospital and patient-level datasets in R, completed as part of the MS in Healthcare Decision Analysis program at USC. Together they cover the full analytics workflow — from raw, messy hospital admissions data through cleaning, transformation, statistical testing, and visualization.
 
-**Live portfolio:** https://lingrui-zhou.github.io/healthcare-analytics-r/
+
 
 ## What's demonstrated
 
