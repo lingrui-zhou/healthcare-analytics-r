@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare Data Analytics in R · Lingrui Zhou</title>
+<meta name="description" content="Seven applied healthcare analytics projects in R — cleaning, wrangling, statistics, and visualization on hospital and patient data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F8F6;
+    --ink:#131C1A;
+    --teal:#0B6E5F;
+    --teal-deep:#08574B;
+    --teal-soft:#E5F0ED;
+    --line:#D8DFDB;
+    --gray:#5D6965;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --sans:'IBM Plex Sans',system-ui,sans-serif;
+    --display:'Archivo',var(--sans);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal);text-decoration:none}
+  a:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+
+  /* Requisition header */
+  header{
+    border-bottom:1px solid var(--line);
+    padding:20px 0;
+  }
+  .req{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12.5px;color:var(--gray);letter-spacing:.02em;
+  }
+  .req strong{color:var(--ink);font-weight:500}
+
+  /* Hero */
+  .hero{padding:72px 0 56px}
+  .hero .eyebrow{
+    font-family:var(--mono);font-size:13px;color:var(--teal-deep);
+    letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px;
+  }
+  h1{
+    font-family:var(--display);font-weight:700;
+    font-size:clamp(34px,6vw,56px);
+    line-height:1.04;letter-spacing:-.015em;
+    max-width:14ch;
+  }
+  .trace{display:block;margin:26px 0 22px;width:min(420px,100%);height:44px}
+  .trace path{
+    fill:none;stroke:var(--teal);stroke-width:2.25;
+    stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:900;stroke-dashoffset:900;
+    animation:draw 1.6s cubic-bezier(.4,0,.2,1) .2s forwards;
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){
+    .trace path{animation:none;stroke-dashoffset:0}
+  }
+  .hero p{max-width:56ch;color:var(--gray);font-size:17px}
+  .hero p b{color:var(--ink);font-weight:600}
+
+  /* Panel */
+  .panel-head{
+    display:flex;justify-content:space-between;align-items:baseline;
+    border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:2px;
+  }
+  .panel-head h2{
+    font-family:var(--display);font-size:15px;font-weight:600;
+    letter-spacing:.1em;text-transform:uppercase;
+  }
+  .panel-head span{font-family:var(--mono);font-size:12.5px;color:var(--gray)}
+
+  .lab{
+    display:grid;
+    grid-template-columns:86px 1fr auto;
+    gap:8px 20px;align-items:baseline;
+    padding:20px 10px;
+    border-bottom:1px solid var(--line);
+    color:inherit;
+    transition:background .15s ease;
+  }
+  .lab:hover{background:var(--teal-soft)}
+  .lab:hover .go{transform:translateX(4px)}
+  .code{
+    font-family:var(--mono);font-size:13px;color:var(--teal-deep);
+    letter-spacing:.04em;padding-top:3px;
+  }
+  .lab h3{
+    font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:-.01em;
+  }
+  .lab .desc{grid-column:2;color:var(--gray);font-size:14.5px;max-width:58ch}
+  .tags{grid-column:2;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+  .tags span{
+    font-family:var(--mono);font-size:11px;color:var(--teal-deep);
+    background:#fff;border:1px solid var(--line);
+    padding:2.5px 8px;border-radius:99px;letter-spacing:.02em;
+  }
+  .go{
+    grid-row:1;grid-column:3;
+    font-family:var(--mono);font-size:13px;color:var(--teal);
+    white-space:nowrap;transition:transform .15s ease;
+  }
+
+  /* Footer */
+  footer{padding:56px 0 72px;color:var(--gray);font-size:14px}
+  footer .line{border-top:1px solid var(--line);padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{font-weight:500}
+
+  @media (max-width:600px){
+    .lab{grid-template-columns:1fr;gap:6px}
+    .lab .desc,.tags{grid-column:1}
+    .go{grid-row:auto;grid-column:1;margin-top:4px}
+    .hero{padding:52px 0 40px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap req">
+    <div><strong>Lingrui (Mikey) Zhou</strong> · MS Healthcare Decision Analysis, USC</div>
+    <div>LANGUAGE: <strong>R</strong> · STACK: <strong>tidyverse</strong></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Portfolio · Applied Analytics</div>
+    <h1>Healthcare Data Analytics in&nbsp;R</h1>
+    <svg class="trace" viewBox="0 0 420 44" aria-hidden="true" preserveAspectRatio="none">
+      <path d="M0 26 H60 L74 26 82 12 92 38 100 26 H150 L162 26 168 20 176 34 184 26 H250 L262 26 270 6 282 42 292 26 H360 L372 26 378 22 384 30 390 26 H420"/>
+    </svg>
+    <p>Seven projects on hospital and patient-level data, covering the full workflow: <b>cleaning messy admissions records, reshaping and joining tables, statistical testing, and visualization</b> — each delivered as a reproducible R&nbsp;Markdown report with code, output, and plots inline.</p>
+  </section>
+
+  <section aria-label="Analysis reports">
+    <div class="panel-head">
+      <h2>Report Panel</h2>
+      <span>7 of 7 complete</span>
+    </div>
+
+    <a class="lab" href="01-data-subsetting.html">
+      <span class="code">RPT-01</span>
+      <h3>Data Subsetting</h3>
+      <span class="go">View report →</span>
+      <p class="desc">Exploring a 2,000-patient cost dataset — column selection, row filtering, combined conditions, and renaming at scale.</p>
+      <div class="tags"><span>dplyr</span><span>filter</span><span>select</span></div>
+    </a>
+
+    <a class="lab" href="02-data-cleaning.html">
+      <span class="code">RPT-02</span>
+      <h3>Hospital Data Cleaning</h3>
+      <span class="go">View report →</span>
+      <p class="desc">Turning messy admissions records into analysis-ready data: missing-value analysis, numeric cleaning, and text standardization.</p>
+      <div class="tags"><span>missing data</span><span>stringr</span><span>validation</span></div>
+    </a>
+
+    <a class="lab" href="03-data-manipulation.html">
+      <span class="code">RPT-03</span>
+      <h3>Data Manipulation</h3>
+      <span class="go">View report →</span>
+      <p class="desc">Reshaping between wide and long formats, string manipulation, and joining multiple hospital tables.</p>
+      <div class="tags"><span>tidyr</span><span>joins</span><span>reshaping</span></div>
+    </a>
+
+    <a class="lab" href="04-data-summarization.html">
+      <span class="code">RPT-04</span>
+      <h3>Data Summarization</h3>
+      <span class="go">View report →</span>
+      <p class="desc">Department-level aggregation, distribution analysis, resource utilization, and temporal occupancy summaries.</p>
+      <div class="tags"><span>group_by</span><span>summarise</span><span>aggregation</span></div>
+    </a>
+
+    <a class="lab" href="05-data-analysis.html">
+      <span class="code">RPT-05</span>
+      <h3>Data Analysis</h3>
+      <span class="go">View report →</span>
+      <p class="desc">Medication classes and factors, numeric and factor handling, and working with dates.</p>
+      <div class="tags"><span>factors</span><span>lubridate</span><span>dates</span></div>
+    </a>
+
+    <a class="lab" href="06-statistical-analysis.html">
+      <span class="code">RPT-06</span>
+      <h3>Statistical Analysis</h3>
+      <span class="go">View report →</span>
+      <p class="desc">Hypothesis testing on treatment costs and length of stay — t-tests, Wilcoxon, chi-square, and regression with interaction terms.</p>
+      <div class="tags"><span>t-test</span><span>chi-square</span><span>regression</span></div>
+    </a>
+
+    <a class="lab" href="07-data-visualization.html">
+      <span class="code">RPT-07</span>
+      <h3>Data Visualization</h3>
+      <span class="go">View report →</span>
+      <p class="desc">Patient outcome time series across hospital units — faceting, trend smoothing, and custom scales and themes.</p>
+      <div class="tags"><span>ggplot2</span><span>faceting</span><span>time series</span></div>
+    </a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap line">
+    <div>Source code for every report is in the <a href="https://github.com/USERNAME/healthcare-analytics-r">GitHub repository</a>.</div>
+    <div>Lingrui (Mikey) Zhou · Los Angeles, CA</div>
+  </div>
+</footer>
+
+</body>
+</html>
