@@ -2,8 +2,6 @@
 
 Seven applied analytics projects working with hospital and patient-level datasets in R, completed as part of the MS in Healthcare Decision Analysis program at USC. Together they cover the full analytics workflow — from raw, messy hospital admissions data through cleaning, transformation, statistical testing, and visualization.
 
-**Live reports:** https://USERNAME.github.io/healthcare-analytics-r/ *(replace USERNAME after enabling GitHub Pages — see below)*
-
 ## What's demonstrated
 
 - **R / tidyverse** — dplyr, tidyr, ggplot2, stringr, lubridate, readr, broom
@@ -35,14 +33,6 @@ Each report is a knitted R Markdown document with code, output, and plots inline
 └── README.md
 ```
 
-## Viewing the reports
-
-The rendered reports are best viewed through GitHub Pages:
-
-1. Push this repo to GitHub
-2. Go to **Settings → Pages**
-3. Under **Build and deployment**, set Source to *Deploy from a branch*, branch `main`, folder `/docs`
-4. Your portfolio will be live at `https://USERNAME.github.io/healthcare-analytics-r/`
 
 ## Notes
 
